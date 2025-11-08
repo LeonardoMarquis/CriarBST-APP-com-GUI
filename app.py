@@ -24,11 +24,55 @@ class BST:
     def get(self, valor): #Buscar chave na árvore
         pass
     def altura(self):
-        pass
-    def compInterno(self):
-        pass
+        # a altura é quantidade de arestas do nó mais profundo
+        # usamos um outro metodo aqui dentro que vai rodar recursivamente
+        def _altura(no):
+            if no is None:
+                return 0
+            return 1 + max(_altura(no.esq), _altura(no.dir))
+        
+        resultado = _altura(self.raiz)
+
+        # desconto 1, para dar o certo, ......
+        return resultado -1
+    
+    def internalPathLenght(self):
+        # retorna o comprimento interno da arvre que é asoma das profundidades de todos os nós
+        # a profundidade de um nó é a distancia de um no ate a raiz, que por sua vez é a quant de arestas
+        # aqui tambem roda recursivamente nesse metodo
+        def _ipl(no, profundidade):
+            if no is None:
+                return 0
+            return profundidade + _ipl(no.esq, profundidade + 1) + _ipl(no.dir, profundidade + 1)
+        return _ipl(self.raiz, 0)
+    
     def tamanho(self):
-        pass
+        # retorna o número total de nos da arvore
+        def _count(no):
+            if no is None:
+                return 0
+            return 1 + _count(no.esq) + _count(no.dir)
+        return _count(self.raiz)
+    
+
+    def menor(self):
+        # pegar a maior chave
+        atual = self.raiz
+        if atual is None:
+            return None
+        while atual.esq is not None:
+            atual = atual.esq
+        return atual.info
+
+    def maior(self):
+        # pega a maior chave
+        atual = self.raiz
+        if atual is None:
+            return None
+        while atual.dir is not None:
+            atual = atual.dir
+        return atual.info
+
     def isEmpty(self):
         return self.raiz==None
 
@@ -181,6 +225,22 @@ def add_node(website_entry, img_label):
     # para zerar o campo onde preenche com o valor a ser adicionado
 
 
+
+# para atualizar os dados da bst, os dados nas labels
+def atualizar_dados_bst():
+    tamanho = arv.tamanho()
+    altura = arv.altura()
+    menor = arv.menor()
+    maior = arv.maior()
+    ipl = arv.internalPathLenght()
+
+    tam_label.config(text=f"Tamanho: {tamanho}")
+    alt_label.config(text=f"Altura: {altura}")
+    smaller_label.config(text=f"Menor elemento: {menor}")
+    bigger_label.config(text=f"Maior elemento: {maior}")
+    ipl_label.config(text=f"Internal Path Lenght: {ipl}")
+
+
 if __name__=="__main__":
     arv = BST()
 
@@ -189,22 +249,51 @@ if __name__=="__main__":
     window.title("Criador de BST")
     window.config(padx=192, pady=108)   
     
+    # label do campoo de input
     website_label = Label(text="Chave:")
     website_label.grid(row=0, column=0, sticky=W)
 
+    # campo de input
     website_entry = Entry(width=35)
-    website_entry.grid(row=0, column=1, columnspan=2)
+    website_entry.grid(row=0, column=0, columnspan=1)
     website_entry.focus()
+
+    # botao de adicionar
+    add_button = Button(text="Adicionar Node", width=30, command=lambda: add_node(website_entry, img_label))
+    add_button.grid(row=1, column=0, columnspan=1, pady=(8,0))
 
     # um canvas, "quadro" "pintura" para poder jogar as imagens atualizadas da BST
     img_label = Label(window, bd=2, relief="sunken")
     img_label.grid(row=2, column=0, columnspan=3, pady=(10,0))
 
 
-    add_button = Button(text="Adicionar Node", width=30, command=lambda: add_node(website_entry, img_label))
-    add_button.grid(row=1, column=1, columnspan=2, pady=(8,0))
+    # infos da bst
+    tam_label = Label(text="Tamanho: ")
+    tam_label.grid(row=1, column=4, sticky=W)
+
+    alt_label = Label(text="Altura: ")
+    alt_label.grid(row=2, column=4, sticky=W)
+
+    smaller_label = Label(text="Menor elemento: ")
+    smaller_label.grid(row=3, column=4, sticky=W)
+
+    bigger_label = Label(text="Maior elemento: ")
+    bigger_label.grid(row=4, column=4, sticky=W)
+
+    ipl_label = Label(text="Comprimento interno da árvore: ")
+    ipl_label.grid(row=5, column=4, sticky=W)
 
 
+    # botao de atualizar os dados da tabela
+    atualizar_button = Button(text="Atualizar dados", width=30, command=lambda: atualizar_dados_bst())
+    atualizar_button.grid(row=6, column=4, columnspan=3, pady=(10,0))
+
+
+    
+
+
+
+    # so as observacoes
     website_bst_rules = Label(text=">Não aceita chaves(nodes) repetidos" \
         "\n>Quando um repetido é inserido, ele simplesmente não aparece" \
         "\n>Usar em tela expandida é melhor" \
