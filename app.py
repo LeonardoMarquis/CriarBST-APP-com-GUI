@@ -140,6 +140,7 @@ def draw_bst(bst, file_name="arv_img.png", out_dir=None):
 # PARA A CRIAÇÃO DA INTERFACE GUI
 from tkinter import *
 from tkinter import messagebox
+import PIL as PIL
 from PIL import Image as PilImage
 from PIL import ImageTk
 
@@ -154,7 +155,7 @@ def atualizar_imagem_do_canvas(img_label, max_width=700, max_height=400):
         w, h = img.size
         ratio = min(max_width / w, max_height / h, 1.0)
         new_size = (int(w * ratio), int(h * ratio))
-        img = img.resize(new_size, Image.ANTIALIAS)
+        img = img.resize(new_size, PIL.Image.Resampling.LANCZOS)
         tkimg = ImageTk.PhotoImage(img)
         img_label.config(image=tkimg)
         img_label.image = tkimg  # manter referência para evitar garbage collection
@@ -164,13 +165,14 @@ def atualizar_imagem_do_canvas(img_label, max_width=700, max_height=400):
 
 def add_node(website_entry, img_label):
     valor = website_entry.get()
-    if valor == "":
-        messagebox.showwarning("Erro!", "Digite algum valor!")
+    valor_em_int = int(valor)
+    if valor == "" or valor_em_int < 0:
+        messagebox.showwarning("Erro", "Digite algum numero inteiro natural para ser a Chave!")
         return
     try:
         valor = int(valor)
     except:
-        messagebox.showerror("Erro!", "Digite um npumero!")
+        messagebox.showerror("Erro", "Digite um numero inteiro natural!")
         return
 
     arv.put(valor)
@@ -185,10 +187,9 @@ if __name__=="__main__":
 
     window = Tk()
     window.title("Criador de BST")
-    window.config(padx=20, pady=10)   # espaços menores para caber melhor na tela
+    window.config(padx=192, pady=108)   
     
-
-    website_label = Label(text="Valor:")
+    website_label = Label(text="Chave:")
     website_label.grid(row=0, column=0, sticky=W)
 
     website_entry = Entry(width=35)
@@ -200,11 +201,22 @@ if __name__=="__main__":
     img_label.grid(row=2, column=0, columnspan=3, pady=(10,0))
 
 
-    add_button = Button(text="Adicionar Node", width=30,
-                        command=lambda: add_node(website_entry, img_label))
+    add_button = Button(text="Adicionar Node", width=30, command=lambda: add_node(website_entry, img_label))
     add_button.grid(row=1, column=1, columnspan=2, pady=(8,0))
 
-    # Se já existir algo na arvore (não aqui), atualize a imagem inicial:
-    # atualizar_imagem_do_canvas(img_label)
+
+    website_bst_rules = Label(text=">Não aceita chaves(nodes) repetidos" \
+        "\n>Quando um repetido é inserido, ele simplesmente não aparece" \
+        "\n>Usar em tela expandida é melhor" \
+        "\n>A BST final fica salva em uma pasta chamada output" \
+        "\n>Essa implementação só aceita números *Naturais*" \
+        "\n>Segundo os Axiomas de Peano, o zero é incluído no" \
+        "\nconjunto dos números naturais, e a orientação definiu" \
+        "\nque os naturais fossem usados")
+    
+    website_bst_rules.grid(row=10, column=0, sticky=W)
+
+
+
 
     window.mainloop()
