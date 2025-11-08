@@ -1,7 +1,3 @@
-
-
-
-
 class Node:
     def __init__(self, valor):
         self.info = valor
@@ -56,7 +52,8 @@ import matplotlib.pyplot as plt
 import networkx as nx               # biblioteca para mexer como se fosse um grafo, com pontos e arestas
 import os       # bibliotgeca para mexer com path de arquivos
 
-
+# Usaremos Pillow para carregar a imagem gerada e mostrar no Tkinter
+from PIL import Image, ImageTk
 
 def build_graph(node, G=None):      # vou transformar cada um dos meus nos em um ponto de grafo, com esq e dir
                                 # o G é o grafo
@@ -136,13 +133,50 @@ def draw_bst(bst, file_name="arv_img.png", out_dir=None):
     plt.savefig(out_path, bbox_inches='tight')                  # saalva de fato a imagem no path, e o bbox_inches= é para forcar salvar dentro do limite e de modo apertado
                                                                 # para  preencher todo o espaço limitado
     plt.close(fig)
-    print(f"Imagem salva em: {out_path}")
+    # print(f"Imagem salva em: {out_path}")   # opcional para depuração
     return out_path
 
 
 # PARA A CRIAÇÃO DA INTERFACE GUI
 from tkinter import *
 from tkinter import messagebox
+from PIL import Image as PilImage
+from PIL import ImageTk
+
+# Função que desenha a arvore e atualiza o widget que mostra a imagem (img_label)
+def atualizar_imagem_do_canvas(img_label, max_width=700, max_height=400):
+    pathh = draw_bst(arv)
+    if not pathh or not os.path.exists(pathh):
+        return
+    try:
+        img = PilImage.open(pathh)
+        # redimensiona proporcionalmente para caber no label (evita imagens gigantes)
+        w, h = img.size
+        ratio = min(max_width / w, max_height / h, 1.0)
+        new_size = (int(w * ratio), int(h * ratio))
+        img = img.resize(new_size, Image.ANTIALIAS)
+        tkimg = ImageTk.PhotoImage(img)
+        img_label.config(image=tkimg)
+        img_label.image = tkimg  # manter referência para evitar garbage collection
+    except Exception as e:
+        print("Erro ao atualizar imagem:", e)
+
+
+def add_node(website_entry, img_label):
+    valor = website_entry.get()
+    if valor == "":
+        messagebox.showwarning("Erro!", "Digite algum valor!")
+        return
+    try:
+        valor = int(valor)
+    except:
+        messagebox.showerror("Erro!", "Digite um npumero!")
+        return
+
+    arv.put(valor)
+    atualizar_imagem_do_canvas(img_label)  # Agora atualiza o label com a imagem mais recente
+    website_entry.delete(0, END)
+    # para zerar o campo onde preenche com o valor a ser adicionado
 
 
 if __name__=="__main__":
@@ -151,22 +185,26 @@ if __name__=="__main__":
 
     window = Tk()
     window.title("Criador de BST")
-    window.config(padx=190, pady=100)
+    window.config(padx=20, pady=10)   # espaços menores para caber melhor na tela
     
 
     website_label = Label(text="Valor:")
-    website_label.grid(row=2, column=0)
+    website_label.grid(row=0, column=0, sticky=W)
 
     website_entry = Entry(width=35)
-    website_entry.grid(row=4, column=1, columnspan=2)
+    website_entry.grid(row=0, column=1, columnspan=2)
     website_entry.focus()
 
-    n = website_entry.get()
+    # um canvas, "quadro" "pintura" para poder jogar as imagens atualizadas da BST
+    img_label = Label(window, bd=2, relief="sunken")
+    img_label.grid(row=2, column=0, columnspan=3, pady=(10,0))
 
-    add_button = Button(text="Adicionar Node", width=30, command= arv.put(n))
-    add_button.grid(row=4, column=1, columnspan=2)
 
+    add_button = Button(text="Adicionar Node", width=30,
+                        command=lambda: add_node(website_entry, img_label))
+    add_button.grid(row=1, column=1, columnspan=2, pady=(8,0))
 
+    # Se já existir algo na arvore (não aqui), atualize a imagem inicial:
+    # atualizar_imagem_do_canvas(img_label)
 
     window.mainloop()
-
