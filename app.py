@@ -90,6 +90,67 @@ class BST:
 
 
 
+    def is_avl(self):
+        def check(node):
+            if node is None:
+                return 0, True
+        
+            left_h, left_ok = check(node.esq)
+            right_h, right_ok = check(node.dir)
+
+            height = 1 + max(left_h, right_h)
+            balanced = abs(left_h - right_h) <= 1 and left_ok and right_ok
+
+            return height, balanced
+    
+        _, balanced = check(self.raiz)
+        return balanced
+
+
+
+    def pre_order(self):
+        res = []
+        def _pre(node):
+            if node:
+                res.append(node.info)
+                _pre(node.esq)
+                _pre(node.dir)
+        _pre(self.raiz)
+        return res
+
+    def in_order(self):
+        res = []
+        def _in(node):
+            if node:
+                _in(node.esq)
+                res.append(node.info)
+                _in(node.dir)
+        _in(self.raiz)
+        return res
+
+    def post_order(self):
+        res = []
+        def _post(node):
+            if node:
+                _post(node.esq)
+                _post(node.dir)
+                res.append(node.info)
+        _post(self.raiz)
+        return res
+
+    def level_order(self):
+        from collections import deque
+        res = []
+        q = deque([self.raiz])
+        while q:
+            node = q.popleft()
+            if node:
+                res.append(node.info)
+                q.append(node.esq)
+                q.append(node.dir)
+        return res
+
+
 # CRIAR INTERFACE GRAFICA
 
 import matplotlib.pyplot as plt
@@ -241,6 +302,33 @@ def atualizar_dados_bst():
     ipl_label.config(text=f"Internal Path Lenght: {ipl}")
 
 
+def descobrir_avl():
+    if arv.isEmpty():
+        messagebox.showinfo("AVL", "A árvore está vazia.")
+        return
+
+    if arv.is_avl():
+        messagebox.showinfo("AVL", "A árvore É AVL")
+    else:
+        messagebox.showwarning("AVL", "A árvore NÃO é AVL")
+
+
+def four_percursos():
+    if arv.isEmpty():
+        messagebox.showinfo("Percursos", "Árvore vazia.")
+        return
+
+    msg = (
+        f"Pré-Ordem: {arv.pre_order()}\n"
+        f"Em Ordem: {arv.in_order()}\n"
+        f"Pós-Ordem: {arv.post_order()}\n"
+        f"Por Nível: {arv.level_order()}"
+    )
+
+    messagebox.showinfo("Percursos da Árvore", msg)
+
+
+
 if __name__=="__main__":
     arv = BST()
 
@@ -292,11 +380,11 @@ if __name__=="__main__":
     atualizar_button.grid(row=2, column=7, pady=(5,0))
 
     # botao de saber se é AVL
-    is_avl_button = Button(text="Descobrir se é AVL", width=20, command=lambda: atualizar_dados_bst())
+    is_avl_button = Button(text="Descobrir se é AVL", width=20, command=lambda: descobrir_avl())
     is_avl_button.grid(row=3, column=5, pady=(5,0))
 
     # botao para mostrar os 4 percursos
-    four_percursos_button = Button(text="Ver os 4 percursos da árvore", width=20, command=lambda: atualizar_dados_bst())
+    four_percursos_button = Button(text="Ver os 4 percursos da árvore", width=20, command=lambda: four_percursos())
     four_percursos_button.grid(row=3, column=6, pady=(5,0))
 
     # so as observacoes
