@@ -248,6 +248,9 @@ if __name__=="__main__":
     window = Tk()
     window.title("Criador de BST")
     window.config(padx=192, pady=108)   
+
+
+    scrollbar = Scrollbar(window, orient = VERTICAL )
     
     # label do campoo de input
     website_label = Label(text="Chave:")
@@ -269,29 +272,32 @@ if __name__=="__main__":
 
     # infos da bst
     tam_label = Label(text="Tamanho: ")
-    tam_label.grid(row=1, column=4, sticky=W)
+    tam_label.grid(row=1, column=5, columnspan=1)
 
     alt_label = Label(text="Altura: ")
-    alt_label.grid(row=2, column=4, sticky=W)
+    alt_label.grid(row=1, column=6, columnspan=1)
 
     smaller_label = Label(text="Menor elemento: ")
-    smaller_label.grid(row=3, column=4, sticky=W)
+    smaller_label.grid(row=1, column=7, columnspan=1)
 
     bigger_label = Label(text="Maior elemento: ")
-    bigger_label.grid(row=4, column=4, sticky=W)
+    bigger_label.grid(row=2, column=5, columnspan=1)
 
     ipl_label = Label(text="Comprimento interno da árvore: ")
-    ipl_label.grid(row=5, column=4, sticky=W)
+    ipl_label.grid(row=2, column=6, columnspan=1)
 
 
     # botao de atualizar os dados da tabela
-    atualizar_button = Button(text="Atualizar dados", width=30, command=lambda: atualizar_dados_bst())
-    atualizar_button.grid(row=6, column=4, columnspan=3, pady=(10,0))
+    atualizar_button = Button(text="Atualizar dados", width=20, command=lambda: atualizar_dados_bst())
+    atualizar_button.grid(row=2, column=7, pady=(5,0))
 
+    # botao de saber se é AVL
+    is_avl_button = Button(text="Descobrir se é AVL", width=20, command=lambda: atualizar_dados_bst())
+    is_avl_button.grid(row=3, column=5, pady=(5,0))
 
-    
-
-
+    # botao para mostrar os 4 percursos
+    four_percursos_button = Button(text="Ver os 4 percursos da árvore", width=20, command=lambda: atualizar_dados_bst())
+    four_percursos_button.grid(row=3, column=6, pady=(5,0))
 
     # so as observacoes
     website_bst_rules = Label(text=">Não aceita chaves(nodes) repetidos" \
@@ -303,7 +309,7 @@ if __name__=="__main__":
         "\nconjunto dos números naturais, e a orientação definiu" \
         "\nque os naturais fossem usados")
     
-    website_bst_rules.grid(row=10, column=0, sticky=W)
+    website_bst_rules.grid(row=3, column=0, sticky=W)
 
 
 
