@@ -1,3 +1,9 @@
+# ATENÇÃO!!!!
+# LEMBRE-SE DE INSTALAR AS BIBLIOTECAS caso necessário
+# caso nao rode de primeira, tente denovo, e de novo
+# coloque a guia em tela expandida para melhor experiência
+# a imagem da arvore final fica guardada na pasta output que é criada
+
 class Node:
     def __init__(self, valor):
         self.info = valor
@@ -33,7 +39,7 @@ class BST:
         
         resultado = _altura(self.raiz)
 
-        # desconto 1, para dar o certo, ......
+        # desconto 1, para dar o certo
         return resultado -1
     
     def internalPathLenght(self):
@@ -90,7 +96,7 @@ class BST:
 
 
 
-    def is_avl(self):
+    def is_avl(self):       # para saber se é avl
         def check(node):
             if node is None:
                 return 0, True
@@ -101,13 +107,13 @@ class BST:
             height = 1 + max(left_h, right_h)
             balanced = abs(left_h - right_h) <= 1 and left_ok and right_ok
 
-            return height, balanced
+            return height, balanced            # retorna uma tupla, e o balanced é um boolean
     
         _, balanced = check(self.raiz)
         return balanced
 
 
-
+    # fazer cada tipo de travessia da arvore
     def pre_order(self):
         res = []
         def _pre(node):
@@ -137,7 +143,11 @@ class BST:
                 res.append(node.info)
         _post(self.raiz)
         return res
+    
 
+    # level order é por niveis, da esquerda para a direta, raiz, depois os filhos, da querda para a direita, depois
+    # os filhos desses filhos, da esquerda para a direita, sempre descendo quando ja imprimiu os desse nivel
+    # e na implementacao usa uma fila de impressao para conseguir fazer certo
     def level_order(self):
         from collections import deque
         res = []
@@ -302,6 +312,8 @@ def atualizar_dados_bst():
     ipl_label.config(text=f"Internal Path Lenght: {ipl}")
 
 
+# metodos para os botoes usarem, e esses metodos que os botoes chamarem, é que vao chamar outro s metodos envolvidos 
+# e nos dar o que queresmos
 def descobrir_avl():
     if arv.isEmpty():
         messagebox.showinfo("AVL", "A árvore está vazia.")
@@ -332,13 +344,11 @@ def four_percursos():
 if __name__=="__main__":
     arv = BST()
 
-
+    # criar
     window = Tk()
     window.title("Criador de BST")
     window.config(padx=192, pady=108)   
 
-
-    scrollbar = Scrollbar(window, orient = VERTICAL )
     
     # label do campoo de input
     website_label = Label(text="Chave:")
